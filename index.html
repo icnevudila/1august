@@ -1036,14 +1036,14 @@
             document.getElementById('question').style.display = 'none';
             currentSection = 'sorry';
             fadeIn(document.getElementById('sorry'));
+            showNav('Read My Letter 💌');
 
-            setTimeout(() => document.getElementById('envelope').classList.add('open'), 800);
-            setTimeout(() => document.getElementById('sorryTitle').classList.add('visible'), 1800);
+            setTimeout(() => document.getElementById('envelope').classList.add('open'), 500);
+            setTimeout(() => document.getElementById('sorryTitle').classList.add('visible'), 1200);
             setTimeout(() => {
                 document.getElementById('typewriterContainer').style.opacity = '1';
                 startTypewriter();
-            }, 2500);
-            setTimeout(() => showNav('Read My Letter 💌'), 6000);
+            }, 1800);
         }
 
         // TYPEWRITER
@@ -1055,9 +1055,9 @@
                 if (i < text.length) {
                     el.textContent += text.charAt(i);
                     i++;
-                    setTimeout(type, 30 + Math.random() * 30);
+                    setTimeout(type, 25);
                 } else {
-                    setTimeout(() => document.getElementById('typewriterCursor').style.display = 'none', 2000);
+                    setTimeout(() => document.getElementById('typewriterCursor').style.display = 'none', 1000);
                 }
             }
             type();
@@ -1071,7 +1071,7 @@
             document.getElementById('sorry').style.display = 'none';
             currentSection = 'loveletter';
             fadeIn(document.getElementById('loveletter'));
-            setTimeout(() => showNav('See Our Memories 📸'), 2000);
+            showNav('See Our Memories 📸');
         }
 
         // LOVE LETTER → MEMORIES
@@ -1084,10 +1084,10 @@
             fadeIn(document.getElementById('memories'));
 
             document.querySelectorAll('.polaroid').forEach((item, i) => {
-                setTimeout(() => item.classList.add('visible'), 200 + i * 120);
+                setTimeout(() => item.classList.add('visible'), 100 + i * 80);
             });
             startSlideshow();
-            setTimeout(() => showNav("There's More... →"), 1500);
+            showNav("There's More... →");
         }
 
         // SLIDESHOW
@@ -1123,9 +1123,9 @@
             currentSection = 'reasons';
             fadeIn(document.getElementById('reasons'));
             document.querySelectorAll('.reason-card').forEach((card, i) => {
-                setTimeout(() => card.classList.add('visible'), 300 + i * 200);
+                setTimeout(() => card.classList.add('visible'), 150 + i * 100);
             });
-            setTimeout(() => showNav('One Last Thing... →'), 1800);
+            showNav('One Last Thing... →');
         }
 
         // REASONS → CELEBRATION
@@ -1141,6 +1141,7 @@
             launchFireworks();
             startCountdown();
 
+            drawWheel();
             setTimeout(() => {
                 const fill = document.getElementById('loveMeterFill');
                 const percentEl = document.getElementById('lovePercent');
