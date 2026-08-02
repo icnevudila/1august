@@ -755,6 +755,7 @@
             </div>
             
             <p class="final-note">— I love you so much, every day is August 1st ❤️ —</p>
+            <button class="next-btn" style="margin-top: 1.8rem; background: rgba(192, 132, 252, 0.2); border: 1px solid rgba(192, 132, 252, 0.4);" onclick="restartExperience()">Start Over 🔄</button>
         </div>
     </div>
 
@@ -1233,6 +1234,41 @@
                     }, i * 40);
                 }
             }, 1500);
+        }
+
+        // ============ RESTART EXPERIENCE ============
+        async function restartExperience() {
+            playClickSound();
+            hideNav();
+            await fadeOut(document.getElementById('celebration'));
+            document.getElementById('celebration').style.display = 'none';
+
+            // Reset No button state
+            noAttempts = 0;
+            const btnNo = document.getElementById('btnNo');
+            const btnYes = document.getElementById('btnYes');
+            const counter = document.getElementById('noCounter');
+            
+            btnNo.style.display = 'inline-block';
+            btnNo.style.position = 'static';
+            btnNo.style.transform = 'scale(1)';
+            btnNo.style.opacity = '1';
+            btnYes.classList.remove('growing');
+            counter.style.opacity = '0';
+
+            // Reset envelope & letter
+            document.getElementById('envelope').classList.remove('open');
+            document.getElementById('sorryTitle').classList.remove('visible');
+            document.getElementById('typewriterText').textContent = '';
+            document.getElementById('typewriterContainer').style.opacity = '0';
+            document.getElementById('typewriterCursor').style.display = 'inline-block';
+
+            // Reset love meter
+            document.getElementById('loveMeterFill').style.width = '0%';
+            document.getElementById('lovePercent').textContent = '0';
+
+            currentSection = 'question';
+            fadeIn(document.getElementById('question'));
         }
 
         // ============ INIT ============
