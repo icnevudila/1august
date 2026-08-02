@@ -615,6 +615,13 @@
             <img src="1 agust/photo_2026-08-02_16-21-13.jpg" alt="Memory">
             <img src="1 agust/photo_2026-08-02_16-21-14.jpg" alt="Memory">
             <img src="1 agust/photo_2026-08-02_16-21-15.jpg" alt="Memory">
+            <img src="1 agust/photo_2026-08-02_16-49-49.jpg" alt="Memory">
+            <img src="1 agust/photo_2026-08-02_16-49-54.jpg" alt="Memory">
+            <img src="1 agust/photo_2026-08-02_16-49-56.jpg" alt="Memory">
+            <img src="1 agust/photo_2026-08-02_16-49-59.jpg" alt="Memory">
+            <img src="1 agust/photo_2026-08-02_16-50-04.jpg" alt="Memory">
+            <img src="1 agust/photo_2026-08-02_16-50-09.jpg" alt="Memory">
+            <img src="1 agust/photo_2026-08-02_16-50-15.jpg" alt="Memory">
         </div>
         <div class="slideshow-dots" id="slideshowDots"></div>
 
@@ -662,6 +669,34 @@
             <div class="polaroid" style="--rot: -2deg;" onclick="openLightbox(this)">
                 <img src="1 agust/photo_2026-08-02_16-21-15.jpg" alt="Memory">
                 <div class="caption">Forever 🤍</div>
+            </div>
+            <div class="polaroid" style="--rot: 2deg;" onclick="openLightbox(this)">
+                <img src="1 agust/photo_2026-08-02_16-49-49.jpg" alt="Memory">
+                <div class="caption">Sweet times ✨</div>
+            </div>
+            <div class="polaroid" style="--rot: -3deg;" onclick="openLightbox(this)">
+                <img src="1 agust/photo_2026-08-02_16-49-54.jpg" alt="Memory">
+                <div class="caption">Cutest 🥹</div>
+            </div>
+            <div class="polaroid" style="--rot: 1deg;" onclick="openLightbox(this)">
+                <img src="1 agust/photo_2026-08-02_16-49-56.jpg" alt="Memory">
+                <div class="caption">Unforgettable 💜</div>
+            </div>
+            <div class="polaroid" style="--rot: -2deg;" onclick="openLightbox(this)">
+                <img src="1 agust/photo_2026-08-02_16-49-59.jpg" alt="Memory">
+                <div class="caption">My joy 💖</div>
+            </div>
+            <div class="polaroid" style="--rot: 3deg;" onclick="openLightbox(this)">
+                <img src="1 agust/photo_2026-08-02_16-50-04.jpg" alt="Memory">
+                <div class="caption">Pure love 💗</div>
+            </div>
+            <div class="polaroid" style="--rot: -1deg;" onclick="openLightbox(this)">
+                <img src="1 agust/photo_2026-08-02_16-50-09.jpg" alt="Memory">
+                <div class="caption">Smile 😊</div>
+            </div>
+            <div class="polaroid" style="--rot: 2deg;" onclick="openLightbox(this)">
+                <img src="1 agust/photo_2026-08-02_16-50-15.jpg" alt="Memory">
+                <div class="caption">My World 🌍❤️</div>
             </div>
         </div>
     </div>
@@ -859,99 +894,34 @@
             setTimeout(() => heart.remove(), 1000);
         });
 
-        // ============ MUSIC: I Want It That Way ============
+        // ============ MUSIC: Real MP3 ============
         let musicPlaying = false;
-        let musicAudio = null;
+        const bgAudio = new Audio("Backsreet_boys_-_I_want_it_that_way_(mp3.pm).mp3");
+        bgAudio.loop = true;
 
         function toggleMusic() {
             const btn = document.getElementById('musicBtn');
             if (!musicPlaying) {
-                musicPlaying = true;
-                btn.classList.add('playing');
-                btn.textContent = '🎶';
-                // Use an embedded melody approximation via Web Audio API
-                playIWantItThatWay();
+                bgAudio.play().then(() => {
+                    musicPlaying = true;
+                    btn.classList.add('playing');
+                    btn.textContent = '🎶';
+                }).catch(e => console.log("Audio play blocked", e));
             } else {
+                bgAudio.pause();
                 musicPlaying = false;
                 btn.classList.remove('playing');
                 btn.textContent = '🎵';
-                if (musicAudio) { musicAudio.close(); musicAudio = null; }
             }
         }
 
-        function playIWantItThatWay() {
-            musicAudio = new (window.AudioContext || window.webkitAudioContext)();
-            // Melody: "You are my fire, the one desire..."
-            // Notes approximation in frequencies
-            const melody = [
-                // "You are my fire"
-                {f: 329.63, d: 0.3}, {f: 329.63, d: 0.3}, {f: 293.66, d: 0.3}, {f: 261.63, d: 0.6},
-                {f: 0, d: 0.2},
-                // "the one desire"
-                {f: 329.63, d: 0.3}, {f: 329.63, d: 0.3}, {f: 293.66, d: 0.3}, {f: 261.63, d: 0.6},
-                {f: 0, d: 0.3},
-                // "believe when I say"
-                {f: 392, d: 0.3}, {f: 349.23, d: 0.3}, {f: 329.63, d: 0.3}, {f: 293.66, d: 0.3}, {f: 329.63, d: 0.5},
-                {f: 0, d: 0.3},
-                // "I want it that way"
-                {f: 440, d: 0.4}, {f: 392, d: 0.3}, {f: 349.23, d: 0.3}, {f: 329.63, d: 0.3}, {f: 293.66, d: 0.8},
-                {f: 0, d: 0.5},
-                // "Tell me why"
-                {f: 523.25, d: 0.5}, {f: 493.88, d: 0.3}, {f: 440, d: 0.6},
-                {f: 0, d: 0.2},
-                // "Ain't nothin but a heartache"
-                {f: 523.25, d: 0.3}, {f: 493.88, d: 0.3}, {f: 440, d: 0.3}, {f: 392, d: 0.3}, {f: 349.23, d: 0.3}, {f: 329.63, d: 0.5},
-                {f: 0, d: 0.2},
-                // "Tell me why"
-                {f: 523.25, d: 0.5}, {f: 493.88, d: 0.3}, {f: 440, d: 0.6},
-                {f: 0, d: 0.2},
-                // "Ain't nothin but a mistake"
-                {f: 523.25, d: 0.3}, {f: 493.88, d: 0.3}, {f: 440, d: 0.3}, {f: 392, d: 0.3}, {f: 349.23, d: 0.3}, {f: 329.63, d: 0.5},
-                {f: 0, d: 0.2},
-                // "Tell me why"
-                {f: 523.25, d: 0.5}, {f: 493.88, d: 0.3}, {f: 440, d: 0.6},
-                {f: 0, d: 0.2},
-                // "I never wanna hear you say"
-                {f: 440, d: 0.3}, {f: 392, d: 0.3}, {f: 349.23, d: 0.3}, {f: 329.63, d: 0.3}, {f: 293.66, d: 0.3}, {f: 329.63, d: 0.3}, {f: 349.23, d: 0.5},
-                {f: 0, d: 0.3},
-                // "I want it that way"
-                {f: 440, d: 0.4}, {f: 392, d: 0.3}, {f: 349.23, d: 0.3}, {f: 329.63, d: 0.3}, {f: 293.66, d: 1},
-                {f: 0, d: 1},
-            ];
-
-            let time = musicAudio.currentTime + 0.1;
-
-            function playSequence() {
-                if (!musicPlaying || !musicAudio) return;
-                time = musicAudio.currentTime + 0.1;
-
-                melody.forEach(note => {
-                    if (note.f === 0) {
-                        time += note.d;
-                        return;
-                    }
-                    const osc = musicAudio.createOscillator();
-                    const gain = musicAudio.createGain();
-                    osc.connect(gain);
-                    gain.connect(musicAudio.destination);
-                    osc.type = 'sine';
-                    osc.frequency.value = note.f;
-                    gain.gain.setValueAtTime(0.07, time);
-                    gain.gain.exponentialRampToValueAtTime(0.001, time + note.d * 0.9);
-                    osc.start(time);
-                    osc.stop(time + note.d);
-                    time += note.d;
-                });
-
-                // Loop after melody finishes
-                const totalDuration = (time - musicAudio.currentTime) * 1000;
-                setTimeout(() => {
-                    if (musicPlaying) playSequence();
-                }, totalDuration);
+        // Try autoplay on first click anywhere on page (browser policy compliance)
+        document.addEventListener('click', function autoPlayOnce() {
+            if (!musicPlaying) {
+                toggleMusic();
             }
-
-            playSequence();
-        }
+            document.removeEventListener('click', autoPlayOnce);
+        }, { once: true });
 
         // ============ NAVIGATION ============
         const navWrapper = document.getElementById('navWrapper');
