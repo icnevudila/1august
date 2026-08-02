@@ -1004,12 +1004,23 @@
         }
         function hideNav() { navWrapper.style.display = 'none'; }
 
-        function nextStep() {
+        let isTransitioning = false;
+
+        async function nextStep() {
+            if (isTransitioning) return;
+            isTransitioning = true;
             playClickSound();
-            if (currentSection === 'sorry') goToLoveLetter();
-            else if (currentSection === 'loveletter') goToMemories();
-            else if (currentSection === 'memories') goToReasons();
-            else if (currentSection === 'reasons') goToCelebration();
+
+            if (currentSection === 'sorry') {
+                await goToLoveLetter();
+            } else if (currentSection === 'loveletter') {
+                await goToMemories();
+            } else if (currentSection === 'memories') {
+                await goToReasons();
+            } else if (currentSection === 'reasons') {
+                await goToCelebration();
+            }
+            isTransitioning = false;
         }
 
         function fadeOut(el) {
