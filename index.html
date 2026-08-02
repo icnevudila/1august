@@ -1387,17 +1387,32 @@
             isSpinning = true;
             document.getElementById('wheelResult').textContent = "Spinning...";
 
-            const extraRot = 360 * 4 + Math.floor(Math.random() * 360);
-            wheelRotation += extraRot;
+            // Weighted probability: Flight ticket (index 4) is 2%, others split 98%
+            let winningIndex;
+            const rand = Math.random() * 100;
+            if (rand < 2) {
+                winningIndex = 4; // 2% chance for Next Flight Ticket ✈️
+            } else {
+                const otherIndices = [0, 1, 2, 3, 5];
+                winningIndex = otherIndices[Math.floor(Math.random() * otherIndices.length)];
+            }
+
+            // Calculate target angle to land on winningIndex
+            const sliceAngle = 360 / rewards.length;
+            // Target angle relative to pointer (270deg top): pointer lands on slice when (360 - deg + 270) % 360 == index * sliceAngle + half
+            const targetSliceCenter = winningIndex * sliceAngle + sliceAngle / 2;
+            const targetDeg = (270 - targetSliceCenter + 360) % 360;
+
+            const currentDeg = wheelRotation % 360;
+            const neededRot = (targetDeg - currentDeg + 360) % 360;
+            const fullRotations = 360 * 5; // 5 full spins
+            wheelRotation += fullRotations + neededRot;
+
             const canvas = document.getElementById('wheelCanvas');
             canvas.style.transform = `rotate(${wheelRotation}deg)`;
 
             setTimeout(() => {
                 isSpinning = false;
-                const actualDeg = wheelRotation % 360;
-                // Calculate winning slice (pointer is at top = 270 deg / -90 deg)
-                const sliceAngle = 360 / rewards.length;
-                let winningIndex = Math.floor((360 - (actualDeg % 360) + 270) % 360 / sliceAngle);
                 const prize = rewards[winningIndex];
                 document.getElementById('wheelResult').textContent = " You won: " + prize + "! 🎉";
                 playCelebrationSound();
