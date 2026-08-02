@@ -444,6 +444,59 @@
             100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
         }
 
+        /* Wheel & Minigame */
+        .minigame-section {
+            margin: 2rem 0 1rem;
+            display: flex; flex-direction: column; align-items: center; gap: 1.5rem;
+            width: 100%; max-width: 500px;
+        }
+        .wheel-box {
+            position: relative; width: 260px; height: 260px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .wheel-canvas {
+            width: 250px; height: 250px; border-radius: 50%;
+            box-shadow: 0 0 30px rgba(255, 107, 157, 0.4);
+            transition: transform 4s cubic-bezier(0.15, 0.99, 0.15, 0.99);
+        }
+        .wheel-pointer {
+            position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 24px solid #ff6b9d;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.5));
+            z-index: 10;
+        }
+        .wheel-result {
+            font-size: 1.1rem; color: #f0abfc; font-weight: 600;
+            min-height: 28px; text-align: center; margin-top: 0.5rem;
+        }
+        .mini-game-btn {
+            padding: 0.8rem 2rem; font-size: 1rem; font-weight: 600;
+            border-radius: 50px; border: 1px solid rgba(255, 107, 157, 0.5);
+            background: linear-gradient(135deg, rgba(255, 107, 157, 0.2), rgba(192, 132, 252, 0.2));
+            color: #fff; cursor: pointer; transition: all 0.3s;
+        }
+        .mini-game-btn:hover {
+            background: linear-gradient(135deg, rgba(255, 107, 157, 0.4), rgba(192, 132, 252, 0.4));
+            transform: scale(1.05);
+        }
+
+        /* Catch Game Overlay */
+        .game-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 10, 26, 0.95); z-index: 300; display: none;
+            flex-direction: column; align-items: center; justify-content: center;
+            user-select: none;
+        }
+        .game-overlay.active { display: flex; }
+        .target-heart {
+            position: absolute; font-size: 2.5rem; cursor: pointer;
+            animation: popIn 0.3s ease; transform-origin: center;
+        }
+        @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+
         .final-note {
             font-size: 1rem; color: rgba(255, 107, 157, 0.7);
             font-style: italic; margin-top: 1rem;
@@ -581,18 +634,15 @@
             <p class="letter-greeting">My Dearest,</p>
             <p class="letter-body">
                 I know I messed up by forgetting our special day.
-                But I want you to know that forgetting a date
-                doesn't mean I forgot about you.
+                Even with the distance between us, you are always
+                the closest one to my heart.
                 <br><br>
+                Miles mean nothing when someone means everything.
                 You are the first thing I think about when I wake up,
-                and the last thought before I close my eyes.
-                You make every ordinary day feel extraordinary.
+                and my favorite sleep call before I close my eyes.
                 <br><br>
-                I promise to make it up to you — not just today,
-                but every single day from now on.
-                Because you deserve to feel special always.
-                <br><br>
-                You are my everything. 💜
+                I promise to make it up to you — until I can hold you in person,
+                and every single day after that. ✈️💖
             </p>
             <p class="letter-signature">Forever yours ❤️</p>
         </div>
@@ -752,11 +802,30 @@
                         <div class="countdown-unit">SECS</div>
                     </div>
                 </div>
+            <!-- Minigames Section -->
+            <div class="minigame-section">
+                <h3 style="color: #ff6b9d; font-family: 'Dancing Script', cursive; font-size: 2rem;">Spin Your Reward 🎰</h3>
+                <div class="wheel-box">
+                    <div class="wheel-pointer"></div>
+                    <canvas id="wheelCanvas" class="wheel-canvas" width="250" height="250"></canvas>
+                </div>
+                <button class="mini-game-btn" onclick="spinWheel()">Spin the Wheel! ✨</button>
+                <p class="wheel-result" id="wheelResult"></p>
+
+                <button class="mini-game-btn" style="border-color: #c084fc;" onclick="startCatchGame()">Play Catch the Hearts Game 🎈</button>
             </div>
-            
+
             <p class="final-note">— I love you so much, every day is August 1st ❤️ —</p>
             <button class="next-btn" style="margin-top: 1.8rem; background: rgba(192, 132, 252, 0.2); border: 1px solid rgba(192, 132, 252, 0.4);" onclick="restartExperience()">Start Over 🔄</button>
         </div>
+    </div>
+
+    <!-- Catch Hearts Game Modal Overlay -->
+    <div class="game-overlay" id="gameOverlay">
+        <h2 style="font-family: 'Dancing Script', cursive; font-size: 2.5rem; color: #ff6b9d; margin-bottom: 0.5rem;">Catch the Hearts! 💕</h2>
+        <p style="color: #c4b5fd; margin-bottom: 1rem;">Tap as many hearts as you can!</p>
+        <div style="font-size: 1.5rem; font-weight: 700; color: #22c55e; margin-bottom: 1.5rem;">Score: <span id="gameScore">0</span> | Time: <span id="gameTime">15</span>s</div>
+        <button class="mini-game-btn" onclick="stopCatchGame()">Close Game ✖</button>
     </div>
 
     <!-- Fixed Bottom Nav -->
@@ -1271,8 +1340,129 @@
             fadeIn(document.getElementById('question'));
         }
 
+        // ============ FORTUNE WHEEL (LDR Edition) ============
+        const rewards = [
+            " Late Night Call 📞",
+            " Order Her Food 🍕",
+            " Movie Date Stream 🍿",
+            " Virtual Hug 🫂",
+            " Next Flight Ticket ✈️",
+            " Sleep Call Pass 🌙"
+        ];
+        const wheelColors = ['#ff6b9d', '#c084fc', '#22c55e', '#f59e0b', '#3b82f6', '#f0abfc'];
+        let wheelRotation = 0;
+        let isSpinning = false;
+
+        function drawWheel() {
+            const canvas = document.getElementById('wheelCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const numSlices = rewards.length;
+            const sliceAngle = (2 * Math.PI) / numSlices;
+
+            ctx.clearRect(0, 0, 250, 250);
+            for (let i = 0; i < numSlices; i++) {
+                ctx.beginPath();
+                ctx.fillStyle = wheelColors[i];
+                ctx.moveTo(125, 125);
+                ctx.arc(125, 125, 120, i * sliceAngle, (i + 1) * sliceAngle);
+                ctx.lineTo(125, 125);
+                ctx.fill();
+
+                // Draw Text
+                ctx.save();
+                ctx.translate(125, 125);
+                ctx.rotate(i * sliceAngle + sliceAngle / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 13px Outfit, sans-serif";
+                ctx.fillText(rewards[i], 110, 5);
+                ctx.restore();
+            }
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+            playClickSound();
+            isSpinning = true;
+            document.getElementById('wheelResult').textContent = "Spinning...";
+
+            const extraRot = 360 * 4 + Math.floor(Math.random() * 360);
+            wheelRotation += extraRot;
+            const canvas = document.getElementById('wheelCanvas');
+            canvas.style.transform = `rotate(${wheelRotation}deg)`;
+
+            setTimeout(() => {
+                isSpinning = false;
+                const actualDeg = wheelRotation % 360;
+                // Calculate winning slice (pointer is at top = 270 deg / -90 deg)
+                const sliceAngle = 360 / rewards.length;
+                let winningIndex = Math.floor((360 - (actualDeg % 360) + 270) % 360 / sliceAngle);
+                const prize = rewards[winningIndex];
+                document.getElementById('wheelResult').textContent = " You won: " + prize + "! 🎉";
+                playCelebrationSound();
+                launchConfetti();
+            }, 4000);
+        }
+
+        // ============ CATCH HEARTS GAME ============
+        let gameScore = 0;
+        let gameTimer = null;
+        let spawnInterval = null;
+        let timeLeft = 15;
+
+        function startCatchGame() {
+            playClickSound();
+            gameScore = 0;
+            timeLeft = 15;
+            document.getElementById('gameScore').textContent = '0';
+            document.getElementById('gameTime').textContent = '15';
+            document.getElementById('gameOverlay').classList.add('active');
+
+            spawnInterval = setInterval(spawnGameHeart, 600);
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('gameTime').textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    stopCatchGame();
+                    alert(` Time's up! You caught ${gameScore} hearts! 💕`);
+                    launchConfetti();
+                }
+            }, 1000);
+        }
+
+        function spawnGameHeart() {
+            const overlay = document.getElementById('gameOverlay');
+            if (!overlay.classList.contains('active')) return;
+
+            const heart = document.createElement('div');
+            heart.className = 'target-heart';
+            heart.textContent = ['💕', '💖', '💗', '❤️', '💘'][Math.floor(Math.random() * 5)];
+            heart.style.left = (10 + Math.random() * 80) + '%';
+            heart.style.top = (15 + Math.random() * 70) + '%';
+            
+            heart.onclick = (e) => {
+                e.stopPropagation();
+                playClickSound();
+                gameScore++;
+                document.getElementById('gameScore').textContent = gameScore;
+                heart.remove();
+            };
+
+            overlay.appendChild(heart);
+            setTimeout(() => { if (heart.parentNode) heart.remove(); }, 1200);
+        }
+
+        function stopCatchGame() {
+            clearInterval(spawnInterval);
+            clearInterval(gameTimer);
+            document.querySelectorAll('.target-heart').forEach(h => h.remove());
+            document.getElementById('gameOverlay').classList.remove('active');
+        }
+
         // ============ INIT ============
         initNoButton();
+        setTimeout(drawWheel, 500);
     </script>
 </body>
 </html>
